@@ -4,3 +4,6 @@ eda_results/
 __pycache__/
 *_run.ipynb
 *_test.ipynb
+.vscode/
+.venv/
+.env
