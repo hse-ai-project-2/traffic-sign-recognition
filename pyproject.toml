@@ -66,6 +66,10 @@ extend-exclude = ["*.ipynb"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.isort]
+# папка alembic называется так же, как библиотека, добавляем, чтобы ruff их путал
+known-third-party = ["alembic"]
+
 [tool.ruff.lint.flake8-bugbear]
 # в fastapi вызывать Depends() прямо в аргументах нормально
 extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Query"]

@@ -11,13 +11,16 @@ APP_VERSION = "0.1.0"
 APP_DESCRIPTION = "Поиск и распознавание дорожных знаков на изображении."
 
 
-class Settings(BaseSettings):
+class DatabaseSettings(BaseSettings):
+    # пишем отдельно, чтоб миграциям не нужны были пароли и секрет
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # для postgres поменять только эту строку и поставить драйвер
     # postgresql+psycopg://user:password@db:5432/dbname
     database_url: str = "sqlite:///./data/app.db"
 
+
+class Settings(DatabaseSettings):
     # секретов по умолчанию нет, без них не стартуем
     jwt_secret_key: SecretStr = Field(min_length=32)
     admin_password: SecretStr = Field(min_length=8)
