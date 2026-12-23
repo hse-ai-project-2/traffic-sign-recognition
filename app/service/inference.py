@@ -258,7 +258,7 @@ class RoadSignPipeline:
     def _softmax(logits: np.ndarray) -> np.ndarray:
         shifted = logits - logits.max(axis=1, keepdims=True)
         exp = np.exp(shifted)
-        return exp / exp.sum(axis=1, keepdims=True)
+        return np.asarray(exp / exp.sum(axis=1, keepdims=True), dtype=np.float32)
 
     def _classify(self, crops: np.ndarray) -> np.ndarray:
         logits = self.cls_session.run(
@@ -303,6 +303,7 @@ class RoadSignPipeline:
             boxes,
             detection_scores,
             probabilities,
+            strict=True,
         ):
             class_index = int(np.argmax(probs))
 
@@ -355,9 +356,7 @@ def _main() -> None:
     import sys
 
     if len(sys.argv) != 3:
-        raise SystemExit(
-            "Использование: python -m app.service.inference input.jpg output.jpg"
-        )
+        raise SystemExit("Использование: python -m app.service.inference input.jpg output.jpg")
 
     source = Path(sys.argv[1])
     target = Path(sys.argv[2])
