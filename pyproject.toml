@@ -1,13 +1,41 @@
 [project]
 name = "traffic-sign-recognition"
 version = "0.1.0"
+description = "ML-сервис распознавания дорожных знаков"
 requires-python = ">=3.12"
+# только то, что нужно сервису, это и поедет в docker
 dependencies = [
+    "alembic",
+    "fastapi",
+    "numpy",
+    "onnxruntime",
+    "opencv-python-headless",
+    "pwdlib[argon2]",
+    "pydantic",
+    "pydantic-settings",
+    "pyjwt",
+    "python-multipart",
+    "sqlalchemy<2.1",
+    "uvicorn[standard]",
+]
+
+[dependency-groups]
+# проверки и тесты
+dev = [
+    "httpx",
+    "ipykernel>=7.4.0",
+    "mypy",
+    "pytest",
+    "ruff",
+]
+# обучение и ноутбуки, в docker не ставим
+train = [
     "datasets>=5.1.0",
     "huggingface-hub>=2.4.0",
     "kagglehub>=1.0.3",
     "matplotlib>=3.11.2",
-    "numpy>=2.5.4",
+    "onnx>=1.23.2",
+    "onnxscript>=0.7.2",
     "pandas>=3.1.1",
     "pillow>=13.0.0",
     "pyarrow>=26.0.1",
@@ -17,10 +45,8 @@ dependencies = [
     "torchvision>=0.29.2",
 ]
 
-[dependency-groups]
-dev = [
-    "ipykernel>=7.4.0",
-]
+[tool.uv]
+default-groups = ["dev", "train"]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
@@ -30,3 +56,30 @@ torchvision = { index = "pytorch-cpu" }
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# ноутбуки линтером не трогаем
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.flake8-bugbear]
+# в fastapi вызывать Depends() прямо в аргументах нормально
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Query"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+# у onnxruntime нет типов, чтобы mypy не ругался
+[[tool.mypy.overrides]]
+module = ["onnxruntime"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
