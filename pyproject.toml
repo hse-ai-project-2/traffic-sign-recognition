@@ -67,11 +67,11 @@ extend-exclude = ["*.ipynb"]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-# папка alembic называется так же, как библиотека, добавляем, чтобы ruff их путал
+# папка alembic называется так же, как библиотека, - добавляем, чтобы ruff их путал
 known-third-party = ["alembic"]
 
 [tool.ruff.lint.flake8-bugbear]
-# в fastapi вызывать Depends() прямо в аргументах нормально
+# в fastapi нормально вызывать Depends() прямо в аргументах
 extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Query"]
 
 [tool.mypy]
@@ -79,7 +79,7 @@ python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
 
-# у onnxruntime нет типов, чтобы mypy не ругался
+# чтобы mypy не ругался, так как у onnxruntime нет типов
 [[tool.mypy.overrides]]
 module = ["onnxruntime"]
 ignore_missing_imports = true
