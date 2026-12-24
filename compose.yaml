@@ -1,0 +1,50 @@
+# запускать будем через docker compose up --build
+# но сначала надо скопировать "cp .env.example .env" и поменять значения на нормальные
+# в качестве бд у нас пока sqlite, на postgres перейдем позже при желании и необходимости
+
+services:
+  # запускаем миграций один раз, потом уже контейнер
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    environment:
+      # четыре слеша: sqlite:/// и дальше абсолютный путь /app/data/app.db
+      DATABASE_URL: sqlite:////app/data/app.db
+    volumes:
+      - app_data:/app/data
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    # секреты (JWT_SECRET_KEY и пароли) берем из .env, в образ они не попадают
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/app.db
+    ports:
+      # наружу только на localhost
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - app_data:/app/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # ходим через python, так как в slim версии нет curl
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      # время на загрузку моделей
+      start_period: 30s
+
+volumes:
+  app_data:

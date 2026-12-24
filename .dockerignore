@@ -1,0 +1,14 @@
+# что нам не нужно в образе
+
+.git
+.venv
+.env
+data
+tests
+*.db
+*.ipynb
+*.pdf
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
