@@ -15,8 +15,8 @@ class DatabaseSettings(BaseSettings):
     # пишем отдельно, чтоб миграциям не нужны были пароли и секрет
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    # для postgres поменять только эту строку и поставить драйвер
-    # postgresql+psycopg://user:password@db:5432/dbname
+    # в docker адрес postgres приходит из файла compose.yaml
+    # sqlite у нас остается только для запуска без docker
     database_url: str = "sqlite:///./data/app.db"
 
 

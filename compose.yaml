@@ -1,9 +1,27 @@
 # запускать будем через docker compose up --build
 # но сначала надо скопировать "cp .env.example .env" и поменять значения на нормальные
-# в качестве бд у нас пока sqlite, на postgres перейдем позже при желании и необходимости
+# основная бд - postgres, sqlite остался только для тестов и запуска без докера
 
 services:
-  # запускаем миграций один раз, потом уже контейнер
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-checkpoint4}
+      POSTGRES_USER: ${POSTGRES_USER:-appuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      # ждем, пока база начнет принимать подключения
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - backend
+
+  # запускаем миграции один раз, потом уже контейнер
   migrate:
     build:
       context: .
@@ -11,10 +29,12 @@ services:
     command: ["alembic", "upgrade", "head"]
     restart: "no"
     environment:
-      # четыре слеша: sqlite:/// и дальше абсолютный путь /app/data/app.db
-      DATABASE_URL: sqlite:////app/data/app.db
-    volumes:
-      - app_data:/app/data
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-appuser}:${POSTGRES_PASSWORD:-demo}@db:5432/${POSTGRES_DB:-checkpoint4}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
 
   api:
     build:
@@ -22,15 +42,17 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     # секреты (JWT_SECRET_KEY и пароли) берем из .env, в образ они не попадают
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
-      DATABASE_URL: sqlite:////app/data/app.db
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-appuser}:${POSTGRES_PASSWORD:-demo}@db:5432/${POSTGRES_DB:-checkpoint4}
     ports:
       # наружу только на localhost
       - "127.0.0.1:${API_PORT:-8000}:8000"
-    volumes:
-      - app_data:/app/data
     depends_on:
+      db:
+        condition: service_healthy
       migrate:
         condition: service_completed_successfully
     healthcheck:
@@ -45,6 +67,12 @@ services:
       retries: 5
       # время на загрузку моделей
       start_period: 30s
+    networks:
+      - backend
 
 volumes:
-  app_data:
+  pg_data:
+
+networks:
+  backend:
+    driver: bridge

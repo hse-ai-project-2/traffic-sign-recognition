@@ -10,6 +10,7 @@ dependencies = [
     "numpy",
     "onnxruntime",
     "opencv-python-headless",
+    "psycopg[binary]>=3.3.11",
     "pwdlib[argon2]",
     "pydantic",
     "pydantic-settings",
