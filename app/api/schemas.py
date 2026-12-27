@@ -41,7 +41,7 @@ class ModelsResponse(BaseModel):
 
 
 class DetectionOut(BaseModel):
-    # координаты исходной картинки в пикселях 
+    # координаты исходной картинки в пикселях
     x1: float
     y1: float
     x2: float
@@ -76,7 +76,7 @@ class HistoryItem(BaseModel):
     @field_validator("created_at")
     @classmethod
     def add_utc(cls, value: datetime) -> datetime:
-        # часовой пояс в utc чтобы у sqlite он не терялся 
+        # часовой пояс в utc чтобы у sqlite он не терялся
         return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 

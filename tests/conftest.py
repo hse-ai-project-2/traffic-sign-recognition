@@ -34,7 +34,7 @@ class FakePipeline:
 
 @pytest.fixture
 def settings() -> Settings:
-    # чтобы тесты не читали наш настоящий .env пишем _env_file=None, 
+    # чтобы тесты не читали наш настоящий .env, пишем _env_file=None
     return Settings(
         _env_file=None,
         database_url="sqlite:///:memory:",
